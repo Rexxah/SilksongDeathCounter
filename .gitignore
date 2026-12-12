@@ -6,3 +6,12 @@ obj/
 # Decompiled game code (reference only - Team Cherry property, never commit)
 GameDisasemmbly/
 SourceGameCode/
+
+# Game, Unity and BepInEx assemblies are referenced from the game folder
+# (see SilksongDeathCounter.csproj) - never commit them
+libs/
+*.dll
+
+# Built in the Unity project; contains game art and the game font
+UnityPrebUI/ui_bundle
+UnityPrebUI/*.manifest

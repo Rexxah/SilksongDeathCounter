@@ -32,69 +32,90 @@
     <None Remove="GameDisasemmbly/**" />
   </ItemGroup>
 
-  <!-- Game + framework assemblies (all vendored in libs/, never copied to output). -->
+  <!--
+    Game + BepInEx assemblies are referenced straight from your game folder
+    (they belong to Team Cherry, Unity and the BepInEx authors and are not
+    part of this repository). Default: the Steam install. Elsewhere, set
+    SilksongDir in one of these ways:
+      dotnet build -c Release -p:SilksongDir="D:\Games\Hollow Knight Silksong"
+      an environment variable SilksongDir
+      a git-ignored SilksongDeathCounter.csproj.user with
+        <Project><PropertyGroup><SilksongDir>...</SilksongDir></PropertyGroup></Project>
+    BepInEx 5 must be installed in the game (BepInEx\core).
+  -->
+  <PropertyGroup>
+    <SilksongDir Condition="'$(SilksongDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight Silksong</SilksongDir>
+  </PropertyGroup>
+
   <ItemGroup>
     <Reference Include="0Harmony">
-      <HintPath>libs\0Harmony.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>libs\Assembly-CSharp.dll</HintPath>
+      <HintPath>$(SilksongDir)\BepInEx\core\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="BepInEx">
-      <HintPath>libs\BepInEx.dll</HintPath>
+      <HintPath>$(SilksongDir)\BepInEx\core\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="PlayMaker">
-      <HintPath>libs\PlayMaker.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\PlayMaker.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="TeamCherry.Localization">
-      <HintPath>libs\TeamCherry.Localization.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\TeamCherry.Localization.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
-      <HintPath>libs\Unity.TextMeshPro.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\Unity.TextMeshPro.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">
-      <HintPath>libs\UnityEngine.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.AnimationModule">
-      <HintPath>libs\UnityEngine.AnimationModule.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.AnimationModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.AssetBundleModule">
-      <HintPath>libs\UnityEngine.AssetBundleModule.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.AssetBundleModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>libs\UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>libs\UnityEngine.IMGUIModule.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.InputLegacyModule">
-      <HintPath>libs\UnityEngine.InputLegacyModule.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.TextRenderingModule">
-      <HintPath>libs\UnityEngine.TextRenderingModule.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.UI">
-      <HintPath>libs\UnityEngine.UI.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.UI.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.UIModule">
-      <HintPath>libs\UnityEngine.UIModule.dll</HintPath>
+      <HintPath>$(SilksongDir)\Hollow Knight Silksong_Data\Managed\UnityEngine.UIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
+  <Target Name="CheckGameFolder" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(SilksongDir)\Hollow Knight Silksong_Data\Managed\Assembly-CSharp.dll')"
+           Text="Hollow Knight: Silksong was not found in '$(SilksongDir)'. Set SilksongDir to your game folder, e.g. dotnet build -p:SilksongDir=&quot;D:\Games\Hollow Knight Silksong&quot; (see the comment in SilksongDeathCounter.csproj)." />
+    <Error Condition="!Exists('$(SilksongDir)\BepInEx\core\BepInEx.dll')"
+           Text="BepInEx 5 is not installed in '$(SilksongDir)' (BepInEx\core\BepInEx.dll is missing). Install BepInEx 5 into the game first." />
+  </Target>
 
   <!--
     Nexus Mods / Vortex ready package.
@@ -106,11 +127,15 @@
       <PackageRoot>$(ProjectDir)bin\package\</PackageRoot>
       <PackagePluginDir>$(PackageRoot)BepInEx\plugins\SilksongDeathCounter\</PackagePluginDir>
       <PackageZip>$(ProjectDir)bin\SilksongDeathCounter-$(Version).zip</PackageZip>
+      <!-- Built in the Unity project; contains game art, so it is not in the repository. -->
+      <UiBundlePath Condition="'$(UiBundlePath)' == ''">$(ProjectDir)UnityPrebUI\ui_bundle</UiBundlePath>
     </PropertyGroup>
     <RemoveDir Directories="$(PackageRoot)" />
     <MakeDir Directories="$(PackagePluginDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackagePluginDir)" />
-    <Copy SourceFiles="$(ProjectDir)UnityPrebUI\ui_bundle" DestinationFolder="$(PackagePluginDir)" />
+    <Copy SourceFiles="$(UiBundlePath)" DestinationFolder="$(PackagePluginDir)" Condition="Exists('$(UiBundlePath)')" />
+    <Warning Condition="!Exists('$(UiBundlePath)')"
+             Text="ui_bundle not found at '$(UiBundlePath)' - the package has no boss statistics panel. Build it in the Unity project (see docs/Documentation.md) and copy it there." />
     <Copy SourceFiles="$(ProjectDir)LICENSE.md" DestinationFolder="$(PackagePluginDir)" />
     <Delete Files="$(PackageZip)" />
     <ZipDirectory SourceDirectory="$(PackageRoot)" DestinationFile="$(PackageZip)" Overwrite="true" />

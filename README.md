@@ -118,13 +118,14 @@ Design rules that keep the mod easy to update:
 
 ### Building from source
 
-Requirements: **.NET SDK** (or Visual Studio 2022), game + BepInEx assemblies (vendored in `libs/`).
+Requirements: **.NET SDK** (or Visual Studio 2022) and the game with **BepInEx 5** installed. The repository contains no game, Unity or BepInEx files — the project references them straight from your game folder (default: the Steam install).
 
 ```
 dotnet build -c Release
+dotnet build -c Release -p:SilksongDir="D:\Games\Hollow Knight Silksong"   # game installed elsewhere
 ```
 
-A Release build automatically produces a Nexus/Vortex-ready archive at `bin/SilksongDeathCounter-<version>.zip`.
+A Release build automatically produces a Nexus/Vortex-ready archive at `bin/SilksongDeathCounter-<version>.zip`. The boss statistics panel (`ui_bundle`) is built separately in Unity and is not in the repository (it contains game art); put it in `UnityPrebUI/ui_bundle` before building the release package.
 
 ### Public API for other mods
 

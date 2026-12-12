@@ -3,7 +3,7 @@
 Authoritative mapping used by the mod, extracted from the **game files** (not guessed):
 
 - Journal record names: `Hollow Knight Silksong_Data/StreamingAssets/aa/StandaloneWindows64/dataassets_assets_assets/dataassets/enemyjournal/journalrecords.bundle` (UnityPy; the bundles have their Unity version stripped, so set the fallback to the game's version, `6000.0.61f1`)
-- Display names: `resources.assets` → TextAsset `EN_Journal` (AES-ECB, key `UKu52ePUBwetZ9wNX88o54dnfKRu0T1l`, base64)
+- Display names: `resources.assets` → TextAsset `EN_Journal` (base64 + AES-ECB encrypted by the game; the key is not stored in this repository)
 
 The journal record **asset name** is what `EnemyJournalManager.GetRecord(name)` expects. The **display name** is what players see (localized per language via key `NAME_*` in sheet `Journal`).
 

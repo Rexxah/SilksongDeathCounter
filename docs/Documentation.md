@@ -24,9 +24,10 @@ still works).
 ## 2. Project layout
 
 ```
-SilksongDeathCounter.csproj   SDK-style, net472; Release build creates the Nexus zip
-libs/                         vendored game + BepInEx assemblies (never copied to output)
-UnityPrebUI/ui_bundle         hand-made Unity UI of the boss statistics panel
+SilksongDeathCounter.csproj   SDK-style, net472; references the game + BepInEx assemblies
+                              from the game folder ($(SilksongDir)); Release build creates the Nexus zip
+UnityPrebUI/ui_bundle         Unity UI of the boss statistics panel (built in Unity; git-ignored -
+                              it contains game art and the game font)
 SourceGameCode/               decompiled game source (pre-DLC), reference only (excluded from build, git-ignored)
 GameDisasemmbly/              decompiled game source (Sea of Sorrow DLC build), reference only (excluded, git-ignored)
 src/
@@ -235,7 +236,7 @@ missing: `Skull_Tyrant_2` (Act 3 Skull Tyrant rematch) and
 Unity versions: the game runs **6000.0.61f1** (before the Sea of Sorrow
 update 6000.0.50f1). The bundle is built in the Unity project
 `My project` (menu **Assets → Build AssetBundles**, output
-`Assets/AssetBundles/ui_bundle`, copied to `UnityPrebUI/ui_bundle`) with
+`Assets/AssetBundles/ui_bundle`, copied to the git-ignored `UnityPrebUI/ui_bundle`) with
 editor 6000.2.5f1 — the 5.1.0 bundle was built the same way and worked.
 Edits must be applied to the `CanvasDeathCounterStatsMod` **prefab** (scene
 overrides → Apply All); Unity skips rebuilding a bundle whose prefab did
@@ -321,9 +322,20 @@ compatibility with existing integrations.
 
 ## 9. Build & release
 
+The repository holds no game, Unity or BepInEx files. The project references
+them from the game folder: `Hollow Knight Silksong_Data/Managed/*.dll` and
+`BepInEx/core/{BepInEx,0Harmony}.dll`. Default game folder: the Steam
+install; override with `-p:SilksongDir="..."`, an environment variable
+`SilksongDir`, or a git-ignored `SilksongDeathCounter.csproj.user`. A missing
+game or BepInEx stops the build with a clear error.
+
 ```
 dotnet build -c Release
 ```
+
+The release package takes the panel from `UnityPrebUI/ui_bundle`
+(override: `-p:UiBundlePath=...`); without it the build warns and the zip
+has no statistics panel.
 
 produces `bin/Release/SilksongDeathCounter.dll` and
 `bin/SilksongDeathCounter-<version>.zip` with the `BepInEx/plugins/...`
